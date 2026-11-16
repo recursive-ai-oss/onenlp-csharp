@@ -6,7 +6,7 @@
     <AssemblyName>$(PackagePrefix)$(LibName).Models.Multilingual.$(PartName)</AssemblyName>
     <RootNamespace>$(PackagePrefix)$(LibName).Models.Multilingual.$(PartName)</RootNamespace>
     <PackageId>$(PackagePrefix)$(LibName).Models.Multilingual.$(PartName)</PackageId>
-    <Description>spaCy-class NLP for .NET: $(PartDescription) of the distilled accurate-tier model. Pulled in by RecursiveAI.OneNlp.Models.Multilingual; reference that package, not this one. Unaffiliated with other projects named OneNLP.</Description>
+    <Description>Natural language processing for .NET: $(PartDescription) of the distilled accurate-tier model. Pulled in by RecursiveAI.OneNlp.Models.Multilingual; reference that package, not this one. Unaffiliated with other projects named OneNLP.</Description>
     <PackageTags>$(PackageTags);model</PackageTags>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>

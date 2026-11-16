@@ -4,7 +4,7 @@
     <AssemblyName>$(PackagePrefix)$(LibName).Neural</AssemblyName>
     <RootNamespace>$(PackagePrefix)$(LibName).Neural</RootNamespace>
     <PackageId>$(PackagePrefix)$(LibName).Neural</PackageId>
-    <Description>spaCy-class NLP for .NET: the neural layer on OneModel. Fast and transformer encoders, tagger, morphologizer, lemmatizer, dependency parser, entity recognizer, text classifier and span categorizer, Train for training and fine-tuning in C#, saved pipelines and sentence embeddings. Unaffiliated with other projects named OneNLP.</Description>
+    <Description>Natural language processing for .NET: the neural layer on OneModel. Fast and transformer encoders, tagger, morphologizer, lemmatizer, dependency parser, entity recognizer, text classifier and span categorizer, Train for training and fine-tuning in C#, saved pipelines and sentence embeddings. Unaffiliated with other projects named OneNLP.</Description>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>

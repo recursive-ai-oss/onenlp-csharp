@@ -1,6 +1,6 @@
 # RecursiveAI.OneNLP.Neural
 
-**spaCy-class NLP for .NET.** The neural layer of [RecursiveAI.OneNlp](https://www.nuget.org/packages/RecursiveAI.OneNlp), running on [OneModel](https://www.nuget.org/packages/RecursiveAI.OneModel) with no native code. Unaffiliated with other projects named OneNLP.
+**Natural language processing for .NET.** The neural layer of [RecursiveAI.OneNlp](https://www.nuget.org/packages/RecursiveAI.OneNlp), running on [OneModel](https://www.nuget.org/packages/RecursiveAI.OneModel) with no native code. Unaffiliated with other projects named OneNLP.
 
 - **Encoders** behind one seam: the fast hash-embedding encoder, and transformer encoders (ModernBERT and BERT/XLM-R families) loaded from exported ONNX weights, which you can fine-tune.
 - **Heads** on any encoder: tagger, morphologizer, edit-tree lemmatizer, biaffine dependency parser, entity recognizer, text classifier (multi-class and multi-label), span categorizer, multiword splitter and word segmenter.

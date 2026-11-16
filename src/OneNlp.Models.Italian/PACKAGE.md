@@ -1,6 +1,6 @@
 # RecursiveAI.OneNLP.Models.Italian
 
-**spaCy-class NLP for .NET.** The Italian fast-tier model for [RecursiveAI.OneNlp](https://www.nuget.org/packages/RecursiveAI.OneNlp): add this package and the `Nlp` verbs analyze Italian text with tags, morphology, lemmas, a dependency parse and named entities. No downloads, no native code, NativeAOT and trim clean. Unaffiliated with other projects named OneNLP.
+**Natural language processing for .NET.** The Italian fast-tier model for [RecursiveAI.OneNlp](https://www.nuget.org/packages/RecursiveAI.OneNlp): add this package and the `Nlp` verbs analyze Italian text with tags, morphology, lemmas, a dependency parse and named entities. No downloads, no native code, NativeAOT and trim clean. Unaffiliated with other projects named OneNLP.
 
 > The tagger and parser learn from only 897 sentences, because the larger Italian treebanks are non-commercial; expect them to be weaker than the other languages' models.
 

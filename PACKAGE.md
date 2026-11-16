@@ -1,6 +1,6 @@
 # RecursiveAI.OneNLP
 
-**spaCy-class NLP for .NET.** The model-free core of OneNLP: a clean-room library for .NET 10 with no native code, NativeAOT and trim clean. Unaffiliated with other projects named OneNLP.
+**Natural language processing for .NET.** The model-free core of OneNLP: a clean-room library for .NET 10 with no native code, NativeAOT and trim clean. Unaffiliated with other projects named OneNLP.
 
 It holds everything that needs no trained model:
 
