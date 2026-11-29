@@ -87,6 +87,10 @@ Stated plainly; each is also in [docs/results-table.md](docs/results-table.md).
 - Embeddings: five MTEB cells are below the model cards for sentence-transformers itself, and ours equal it. Language ID is below Lingua on some languages and short-text buckets (listed in the results).
 - Italian's fast tier is trained on 897 sentences, since the larger Italian treebanks are non-commercial. Catalyst has English models only, so the other fast-tier languages have no managed speed comparator.
 
+## Known issues
+
+- **1.0.0: `Tokenizer.FromFile` refuses BPE SentencePiece `.model` files that keep extra whitespace** (`remove_extra_whitespaces` off, as in the TinyLlama and other Llama-family tokenizers): it throws `NotSupportedException`. Load the model's `tokenizer.json` instead. [docs/tokenizers-wordpiece-unigram.md](docs/tokenizers-wordpiece-unigram.md) also says BPE `.model` files are refused. That line is wrong: BPE `.model` files with the default whitespace settings load.
+
 ## Documentation
 
 - Start with [docs/reads-like.md](docs/reads-like.md); the contracts every component follows are in [docs/contracts.md](docs/contracts.md).
