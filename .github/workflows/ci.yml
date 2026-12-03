@@ -1,7 +1,9 @@
 name: ci
 
-# Builds and tests on every platform we support, and publishes the NativeAOT smoke app with warnings as errors.
-# Nothing here packs or publishes: packages embed model weights, which only the release workflow downloads (docs/release.md).
+# Quick check on Linux x64, plus the whole platform check on Linux arm64 (no self-hosted arm64 machine exists). The wider checks
+# (Windows and macOS, and the NativeAOT smoke app) run on self-hosted test machines and report as commit statuses (`matrix/*`).
+#
+# Pushes to main and to ci-check/** (where a release commit is checked before it is tagged), and every pull request.
 on:
   push:
     branches: [main, 'ci-check/**']
@@ -15,16 +17,9 @@ env:
   DOTNET_NOLOGO: '1'
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, rid: win-x64 }
-          - { os: ubuntu-latest, rid: linux-x64 }
-          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
-          - { os: macos-latest, rid: osx-arm64 }
-    runs-on: ${{ matrix.os }}
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,12 +35,28 @@ jobs:
         run: dotnet build OneNlp.slnx -c Release
       - name: Test
         run: dotnet test --solution OneNlp.slnx -c Release --no-build
-      - name: Native AOT toolchain (Linux)
-        if: runner.os == 'Linux'
+
+  linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Build output goes outside the checkout, as it does locally; the runner context is only available inside steps.
+      - name: Artifacts directory
+        shell: bash
+        run: echo "ONENLP_ARTIFACTS=$RUNNER_TEMP/artifacts" >> "$GITHUB_ENV"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build OneNlp.slnx -c Release
+      - name: Test
+        run: dotnet test --solution OneNlp.slnx -c Release --no-build
+      - name: Native AOT toolchain
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
       - name: Publish AOT smoke app (warnings are errors)
-        run: dotnet publish tests/OneNlp.AotSmoke -c Release -r ${{ matrix.rid }} -o ${{ runner.temp }}/smoke -warnaserror
+        run: dotnet publish tests/OneNlp.AotSmoke -c Release -r linux-arm64 -o "$RUNNER_TEMP/smoke" -warnaserror
       - name: Run AOT smoke app
-        shell: bash
         run: '"$RUNNER_TEMP/smoke/RecursiveAI.OneNlp.AotSmoke"'
-
