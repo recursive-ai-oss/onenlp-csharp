@@ -1,122 +1,129 @@
 # OneNLP
 
-**Natural language processing for .NET.** A clean-room library for .NET 10 with no native code, NativeAOT and trim clean, built on [OneModel](https://www.nuget.org/packages/RecursiveAI.OneModel). OneNLP is unaffiliated with other projects named OneNLP.
+**Natural language processing in pure C# for .NET: tokenizers that match
+Hugging Face byte for byte, language identification, dates, money and units
+resolved to values, and tagging, parsing and entities: ten languages
+with small fast models, 84 with the large one.** spaCy-style analysis without Python, native code or model
+downloads: the models ship as NuGet packages, and everything is NativeAOT
+and trim clean.
 
-Text in, structure out: tokens, sentences, tags, morphology, lemmas, dependency parses and entities through fast and accurate model tiers; token-exact Hugging Face tokenizers; numbers, units, currency, e-mail and URLs, and dates and times resolved to values in ten languages; language identification for 75 languages; text classification, span categorization and open-type entity recognition; sentence embeddings. You can train every one of the neural parts yourself with the API that trained the shipped models.
+[![NuGet](https://img.shields.io/nuget/v/RecursiveAI.OneNlp)](https://www.nuget.org/packages/RecursiveAI.OneNlp)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](#install)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-> Every quality and speed claim here is a row in [docs/results-table.md](docs/results-table.md), with its reference, its interval and its verdict, including the rows we lose.
+| Job | OneNLP | What you would otherwise use |
+|---|---|---|
+| Tokenizers (WordPiece, BPE, Unigram, Tiktoken) | Same IDs, offsets and text as Hugging Face `tokenizers` and `tiktoken` on 12 model families; as fast or faster on all 47 timed rows | Microsoft.ML.Tokenizers |
+| Language identification, 75 languages | 98.0% on sentences against 95.8%; 7 to 28 times faster; loads in 10 ms against 3.9 s | Lingua (.NET, high accuracy) |
+| Numbers, money, units and dates in 10 languages | Exact-span F1 94–99 against 45–60 on hand-labelled sets; 48 times faster in English | Microsoft.Recognizers.Text |
+| Tags, lemmas, parses and entities | Within noise of, or ahead of, spaCy trained on the same data on the gated treebank and entity rows; the few rows behind are listed | spaCy (Python) |
 
-## What is in it
+Every row, with its interval, the method and the rows OneNLP loses, is in
+[the results table](docs/results-table.md).
 
-| Package | Contents |
-|---|---|
-| `RecursiveAI.OneNlp` | The core; depends on the .NET base class library and [`RecursiveAI.OneFont`](https://www.nuget.org/packages/RecursiveAI.OneFont) only. `Doc`, `Token`, `Span` with character offsets into your string; `Pipeline` with batch and streaming processing; tokenizers that match Hugging Face `tokenizers` byte for byte (WordPiece, BPE, byte-level BPE, Unigram/SentencePiece, Tiktoken; `tokenizer.json`, SentencePiece `.model`, `vocab.txt` and `.tiktoken` loaders); UAX #29 word and sentence segmentation; `Matcher`, `PhraseMatcher`, `EntityRuler`; recognizers for numbers, ordinals, percentages, units, currency, e-mail, URL, IP, phone-like sequences, hashtags, mentions, GUIDs and dates and times, with rules as data, in English, French, German, Spanish, Portuguese, Italian, Dutch, Turkish, Hindi and Chinese; language ID for 75 languages (3.6 MB); JSON and binary serialization of documents; the `Nlp` statics. |
-| `RecursiveAI.OneNlp.Neural` | Depends on the core, `RecursiveAI.OneModel` and `RecursiveAI.OneModel.Training`. The encoders (the fast hash-embedding encoder, transformer encoders loaded from exported ONNX weights, fine-tunable), the heads (tagger, morphologizer, edit-tree lemmatizer, biaffine dependency parser, entity recognizer, text classifier, span categorizer, and, as trained word tokenizers, a multiword splitter and a word segmenter), `Train` with checkpoints and early stopping, `PipelineFile`, and the sentence embedder. |
-| `RecursiveAI.OneNlp.Models.English`, `.French`, `.German`, `.Spanish`, `.Portuguese`, `.Dutch`, `.Italian`, `.Chinese`, `.Turkish`, `.Hindi` | Ten fast-tier languages: tokenization, tags, morphology, lemmas, dependency parse and entities (Hindi has no learned lemmas or XPOS; see below). Add the package and `Nlp.Analyze` and `Nlp.Entities` use it. |
-| `RecursiveAI.OneNlp.Models.Embeddings` | The default English sentence embedder (bge-small-en-v1.5, MIT) for `Nlp.Embed`. |
-| `RecursiveAI.OneNlp.Models.Embeddings.Multilingual` | multilingual-e5-small (MIT), shipped in shards that depend on one another; reference this one package. |
-| `RecursiveAI.OneNlp.Models.Multilingual` | Distilled accurate tier: syntax and entities for English, German, French, Spanish, Portuguese, Italian, Dutch, Turkish and Chinese (nine languages), plus open-type NER (labels named at runtime). |
-| `RecursiveAI.OneNlp.Models.Multilingual.Large` | Base-size accurate tier: syntax for 84 languages, entities for 19, with trained word segmentation for unspaced scripts. About 3.5 GB across 19 packages; reference the root package. Deploy the complete publish directory, including the copied head assets. |
+## Why OneNLP
 
-**Hindi** has no treebank we may train on (Hindi-HDTB is non-commercial), so `RecursiveAI.OneNlp.Models.Hindi` is trained on Hindi web text that the accurate tier labelled by transfer from other languages, Marathi and Sindhi above all. It has UPOS, features, a parse and PER/ORG/LOC entities, no real lemmas (`Token.Lemma` is the token text) and no XPOS, and its scores (UPOS 83.2, LAS 52.8 on Hindi-PUD, gold tokens) are below the other languages'; see [docs/results-table.md](docs/results-table.md). Hindi UD is not available for an accurate-tier model.
-
-Nothing is ever downloaded. A model is delivered with its package; without the package, a verb that needs it throws an exception that names the package to add (see [docs/model-packages.md](docs/model-packages.md)).
+- **Exact where exactness is possible.** Tokenizers load `tokenizer.json`,
+  SentencePiece `.model`, `vocab.txt` and `.tiktoken` files and give the
+  same token IDs as the Python libraries, so token counts and budgets agree
+  with the model you call.
+- **Values, not just spans.** "the first Monday after Easter 2027" becomes
+  a date, "$5m" becomes 5,000,000 USD, in English, French, German, Spanish,
+  Portuguese, Italian, Dutch, Turkish, Hindi and Chinese. The rules are
+  data, per language.
+- **Models you add like any package.** Three sizes: a fast model per
+  language (ten languages, 80 to 160 MB each), one distilled multilingual
+  model that is more accurate (nine languages), and a large multilingual
+  model (84 languages, about 3.5 GB). Sentence embeddings too
+  (bge-small, multilingual-e5-small).
+  Without a model, the verbs that need one throw an exception naming the
+  package to add. Nothing is ever downloaded.
+- **Offsets into your string.** Every token, sentence and entity points
+  back into the text you passed in (UTF-16 offsets).
+- **Trainable.** Every neural part (tagger, parser, lemmatizer, entity
+  recognizer, text classifier, span categorizer) trains through the same
+  public API that trained the shipped models, on OneModel.
 
 ## Install
 
-    dotnet add package RecursiveAI.OneNlp
-    dotnet add package RecursiveAI.OneNlp.Models.English      // a model package per language you analyze
-    dotnet add package RecursiveAI.OneNlp.Models.Embeddings   // for Nlp.Embed
+```sh
+dotnet add package RecursiveAI.OneNlp
+dotnet add package RecursiveAI.OneNlp.Models.English    # a model package per language you analyze
+```
 
-## The happy path
+The namespace is `RecursiveAI.OneNlp`. Target framework `net10.0`. The core
+package (tokenizers, segmentation, matchers, recognizers, language ID)
+needs no model; [model packages](docs/model-packages.md) lists the rest.
 
-Static task verbs, no options objects; the language is detected for you. The code below is `samples/OneNlp.Samples/HappyPath.cs`, which builds and runs.
+## Quick start
+
+With the two packages above (entities and the parse come from the English
+model):
 
 ```csharp
 using RecursiveAI.OneNlp;
 
-string text = "Angela Merkel met Emmanuel Macron in Paris on 5 March 2026. The deal cost $5m.";
+string text = "Marie Curie moved to Paris in 1891. She sold the house for $450,000.";
 
-Language language = Nlp.DetectLanguage(text);                    // Language.English
-IReadOnlyList<Span> sentences = Nlp.Sentences(text);             // sentence spans, offsets into text
-Token[] words = Nlp.Tokens(text);                                // word tokens
-string[] lemmas = Nlp.Lemmas("The cats were running.");          // "the", "cat", "be", "run", "."
-IReadOnlyList<Span> entities = Nlp.Entities(text);               // "Angela Merkel" PER, "Paris" LOC, ...
+// Language, entities, and the parse; every offset points into your string.
+Console.WriteLine(Nlp.DetectLanguage(text));
+foreach (Span e in Nlp.Entities(text)) Console.WriteLine($"{e.Label} {e} at {e.StartChar}");
+Doc doc = Nlp.Analyze("Marie Curie moved to Paris.");
+Console.WriteLine(string.Join(" ", doc.Select(t => $"{t}/{t.Pos}/{t.Lemma}/{t.Dep}")));
 
-DateTimeOffset today = new(2026, 3, 18, 10, 30, 0, TimeSpan.Zero);
-DateRange? when = Nlp.ParseDate("the first Monday after Easter 2027", today);
-IEnumerable<Quantity> money = Nlp.Quantities(text);              // 5000000 USD
-
-Doc doc = Nlp.Analyze(text);   // tokens, sentences, tags, lemmas, the parse and the entities in one call
+// Money, numbers, units and dates resolved to values.
+foreach (Quantity q in Nlp.Quantities(text)) Console.WriteLine($"{q.Kind} {q.Value} {q.Currency}");
+DateRange? when = Nlp.ParseDate("the first Monday after Easter 2027", DateTimeOffset.Now);
+Console.WriteLine($"{when?.Start:yyyy-MM-dd}");
 ```
 
-Offsets are always UTF-16 offsets into the string you passed in. Relative dates need a reference date, which you pass; time zones are explicit. [docs/reads-like.md](docs/reads-like.md) shows the happy path next to Apple's NaturalLanguage, the low-level `Pipeline` next to spaCy, and `Tokenizer` next to Hugging Face `tokenizers`.
+It prints:
 
-## Moving from another library
+```
+en
+PER Marie Curie at 0
+LOC Paris at 21
+Marie/PROPN/Marie/nsubj Curie/PROPN/Curie/flat moved/VERB/move/root to/ADP/to/case Paris/PROPN/Paris/obl ./PUNCT/./punct
+Money 450000 USD
+2027-03-29
+```
 
-Call-by-call maps, with no compatibility shims:
+A Hugging Face tokenizer, no model package needed:
 
-- [Catalyst](docs/migration/catalyst.md)
-- [Microsoft.Recognizers.Text](docs/migration/recognizers-text.md)
-- [Lingua (SearchPioneer.Lingua)](docs/migration/lingua.md)
-- [Microsoft.ML.Tokenizers](docs/migration/ml-tokenizers.md)
+```csharp
+using RecursiveAI.OneNlp.Tokenizers;
 
-## Measured against the leaders
+Tokenizer tokenizer = Tokenizer.FromFile("tokenizer.json");   // e.g. bert-base-uncased's
+int count = tokenizer.CountTokens("How long is this text, in tokens?");
+```
 
-[docs/results-table.md](docs/results-table.md) has one table: component, language, metric, our score with its interval, the reference, and whether the difference is within noise. In short:
+## Where to go
 
-- **Tokenizers** are byte-exact against Hugging Face `tokenizers` and `tiktoken` on twelve model families, and at least as fast as Microsoft.ML.Tokenizers on all 47 timed rows (rows the comparator cannot reproduce are listed in the results).
-- **Language ID** is more accurate than Lingua on words, word pairs and sentences, and faster on every row (a few rows below it per language are listed).
-- **Recognizers** score ahead of Microsoft.Recognizers.Text on our hand-labelled sets in ten languages, and are faster on English, the language the speed rows measure.
-- **The fast tier** is within noise of spaCy 3.8.18 trained on the same data on the gated UD and entity rows, or ahead of it; the few rows behind are listed by name.
-- **The base-size accurate tier** (84 languages) is measured against spaCy 3.8.18 trained on the same data: 117 of 144 rows ahead, 14 within noise, 13 behind (listed under known gaps). Published research systems such as Stanza, UDPipe 2 and Trankit, which train a larger model per treebank, are ahead on most rows; their numbers are shown beside ours as information.
-- **Text classification and span categorization** are ahead of spaCy's defaults on accuracy and F1; span precision is within noise at the default threshold.
-- **Embeddings** equal sentence-transformers in the same harness; the model cards' own numbers are shown beside them, with the cells neither reproduces.
+- **Start here:** [reads like](docs/reads-like.md) shows the `Nlp` verbs next
+  to Apple's NaturalLanguage, `Pipeline` next to spaCy and `Tokenizer` next
+  to Hugging Face `tokenizers`; [contracts](docs/contracts.md) are the rules
+  every component follows.
+- **Moving from another library:** [Catalyst](docs/migration/catalyst.md),
+  [Microsoft.Recognizers.Text](docs/migration/recognizers-text.md),
+  [Lingua](docs/migration/lingua.md),
+  [Microsoft.ML.Tokenizers](docs/migration/ml-tokenizers.md).
+- **Components:** [tokenizers](docs/parity.md), [segmentation](docs/segmentation.md),
+  [Matcher and EntityRuler](docs/matching.md), [recognizers](docs/recognizers.md),
+  [language ID](docs/language-id.md), [the parser](docs/parser.md),
+  [embeddings](docs/embeddings.md), [classification](docs/classification.md),
+  [open-type entities](docs/open-ner.md), [serialization](docs/json-format.md).
+- **Models:** [model packages](docs/model-packages.md), [the fast tier](docs/fast-tier.md),
+  [the distilled tier](docs/distilled-tier.md), [the accurate tier](docs/accurate-tier.md),
+  [training and recipes](docs/training.md).
+- **Evidence:** [the results table](docs/results-table.md) (including the
+  known gaps), [speed and full results](docs/results.md),
+  [how things are measured](docs/measurement.md).
+- **Building from source:** [docs/building.md](docs/building.md).
+- **What changed:** [CHANGELOG.md](CHANGELOG.md).
 
-The English tagging path is compared with Catalyst at matched or better measured accuracy; see the platform-specific speed rows in the results table.
+## License
 
-## Known gaps
-
-Stated plainly; each is also in [docs/results-table.md](docs/results-table.md).
-
-- **Accurate-tier coverage:** no model for Ancient Hebrew, Basque, Belarusian, Bulgarian, Chintang, Classical Armenian, Estonian, Gothic, Hungarian, Kadiweu, Khoekhoe, Maghrebi Arabic French, Manx, Mbya Guarani, Naga, Nheengatu, Occitan, Old Church Slavonic, Pomak, Ruuli, Shanghainese, South Levantine Arabic, Turkish German, Urdu or Xibe (25 languages). Their available training data is non-commercial, platform-restricted or has unresolved terms; see [the treebank licence inventory](docs/ud-licences.md). Hindi is a separate test-only UD case, with the transferred-label fast tier described above.
-- **Accurate-tier quality:** 13 of 144 rows are behind spaCy trained on the same data: Chinese UPOS, UFeats, lemmas, UAS and LAS (LAS 61.42 against 68.24); Spanish UPOS, UFeats and lemmas (by 0.2–1.0); Dutch WikiNER entity F1, precision and recall (F1 83.70 against 86.64); German raw tokenization; Turkish raw sentence boundaries. Published research systems are ahead on most rows, typically by 3–9 LAS points (1,205 of 1,314 best-published comparisons; 534 of 650 against Stanza 1.5.1). See [the full accurate-tier rows](docs/accurate-tier-rows.md).
-- **Open-type NER:** all five CrossNER zero-shot rows are 19–35 F1 points below the published GLiNER-S model, and protocol equivalence is unverified. No zero-shot quality pass is claimed.
-- **Hindi:** measured on Hindi-PUD only; gold UPOS 83.19 and LAS 52.79, raw UPOS behind the same-label spaCy baseline. No learned lemmatizer or XPOS, and entity scores are information from a small hand-labelled sample, not a treebank gate.
-- English raw-text MLAS is behind spaCy (65.30 against 69.05; an information row).
-- Embeddings: five MTEB cells are below the model cards for sentence-transformers itself, and ours equal it. Language ID is below Lingua on some languages and short-text buckets (listed in the results).
-- Italian's fast tier is trained on 897 sentences, since the larger Italian treebanks are non-commercial. Catalyst has English models only, so the other fast-tier languages have no managed speed comparator.
-
-## Known issues
-
-- **1.0.0: `Tokenizer.FromFile` refuses BPE SentencePiece `.model` files that keep extra whitespace** (`remove_extra_whitespaces` off, as in the TinyLlama and other Llama-family tokenizers): it throws `NotSupportedException`. Load the model's `tokenizer.json` instead. [docs/tokenizers-wordpiece-unigram.md](docs/tokenizers-wordpiece-unigram.md) also says BPE `.model` files are refused. That line is wrong: BPE `.model` files with the default whitespace settings load.
-
-## Documentation
-
-- Start with [docs/reads-like.md](docs/reads-like.md); the contracts every component follows are in [docs/contracts.md](docs/contracts.md).
-- Components: [tokenizers](docs/parity.md), [segmentation](docs/segmentation.md), [Matcher and EntityRuler](docs/matching.md), [serialization](docs/json-format.md), [recognizers](docs/recognizers.md), [language ID](docs/language-id.md), [the parser](docs/parser.md), [embeddings](docs/embeddings.md), [the accurate-tier encoder](docs/accurate-encoder.md), [model packages](docs/model-packages.md), [model files](docs/model-files.md), [data formats](docs/data-formats.md) and [training and recipes](docs/training.md).
-- How things are measured: [docs/measurement.md](docs/measurement.md), [docs/references.md](docs/references.md), [docs/provenance.md](docs/provenance.md).
-
-## Building
-
-You need the .NET SDK pinned in `global.json`.
-
-    dotnet build -c Release
-    dotnet test --solution OneNlp.slnx -c Release --no-build
-
-Build output goes to `artifacts/` in the repository (ignored by git). Set `ONENLP_ARTIFACTS` to a directory to put it elsewhere; each checkout gets its own folder under it. Machine-specific MSBuild overrides can go in an ignored `Directory.Build.local.props`. Weights are not in git: the model projects embed them from a directory named by an environment variable (for example `ONENLP_ENGLISH_WEIGHTS`) and check each file against a committed hash; see each project's `PROVENANCE.md`.
-
-The NativeAOT smoke app is `tests/OneNlp.AotSmoke`; publish it with `dotnet publish tests/OneNlp.AotSmoke -c Release -r <rid>` (it needs a native C linker: on Linux clang by default, or gcc with `-p:CppCompilerAndLinker=gcc`, and the zlib development package). Run the samples with `dotnet run --project samples/OneNlp.Samples -- all <path to a tokenizer.json>`.
-
-## Layout
-
-- `src/`: the packages (`OneNlp`, `OneNlp.Neural`, one project per model package).
-- `recipes/`: the training recipes; each is a small console project over the public `Train` API, with its data manifest, provenance and results.
-- `samples/`: the code shown in the docs.
-- `tests/`, `bench/`, `fuzz/`: tests, the AOT smoke app, benchmarks and fuzz targets.
-- `tools/`: scripts for data, oracles and evaluation ([tools/README.md](tools/README.md)).
-- `docs/`: behaviour written down.
-
-## Licence
-
-`MIT OR Apache-2.0`, at your option. See `LICENSE-MIT` and `LICENSE-APACHE`. Copyright (c) Recursive AI, LLC. Third-party notices: `THIRD-PARTY-NOTICES.md`.
+Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE)
+at your option. Copyright (c) Recursive AI, LLC. Third-party notices:
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). OneNLP is unaffiliated
+with other projects named OneNLP.

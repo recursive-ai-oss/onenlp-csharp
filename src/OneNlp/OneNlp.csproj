@@ -6,7 +6,7 @@
     <AssemblyName>$(PackagePrefix)$(LibName)</AssemblyName>
     <RootNamespace>$(PackagePrefix)$(LibName)</RootNamespace>
     <PackageId>$(PackagePrefix)$(LibName)</PackageId>
-    <Description>Natural language processing for .NET: the model-free core. Doc, Span and Token with character offsets into the original text; tokenizers that match Hugging Face tokenizers byte for byte; sentence segmentation; Matcher and EntityRuler; recognizers for numbers, units, currency, dates and times in ten languages; language identification for 75 languages. No native code, NativeAOT and trim clean. Unaffiliated with other projects named OneNLP.</Description>
+    <Description>Natural language processing in pure C# for .NET: tokenizers that match Hugging Face byte for byte, language identification for 75 languages, and numbers, money, units and dates resolved to values in ten languages; tagging, parsing and entities with the model packages (ten languages with small fast models, 84 with the large one). No Python, no native code, no downloads; NativeAOT and trim clean. Unaffiliated with other projects named OneNLP.</Description>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
