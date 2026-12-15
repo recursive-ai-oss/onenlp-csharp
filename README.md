@@ -1,5 +1,7 @@
 # OneNLP
 
+[Website](https://recursiveai.org/onenlp/) · [Docs](https://recursiveai.org/onenlp/docs/) · [Cookbook](https://recursiveai.org/onenlp/cookbook/)
+
 **Natural language processing in pure C# for .NET: tokenizers that match
 Hugging Face byte for byte, language identification, dates, money and units
 resolved to values, and tagging, parsing and entities: ten languages
